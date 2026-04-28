@@ -266,14 +266,18 @@ body{font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;background:va
 
 /* ── card */
 .fc{background:var(--card);border:1px solid var(--border);border-radius:8px;overflow:hidden}
-.fc.collapsed .fc-preview{display:none}
 .fc.filtered{display:none}
 
 .fc-head{
   display:flex;align-items:center;gap:8px;padding:7px 12px;
   background:#fafafa;border-bottom:1px solid var(--border);
 }
-.fc-head input[type=checkbox]{cursor:pointer;flex-shrink:0;width:14px;height:14px}
+.fc-dismiss{
+  border:none;background:none;cursor:pointer;color:#ccc;
+  font-size:15px;line-height:1;padding:1px 3px;flex-shrink:0;
+  border-radius:3px;font-family:inherit;
+}
+.fc-dismiss:hover{color:#d44;background:#fee}
 
 .fc-name{
   font-family:Arial,sans-serif;font-size:13px;font-weight:600;
@@ -391,10 +395,10 @@ FONTS.forEach(fam => {
   const head = document.createElement('div');
   head.className = 'fc-head';
 
-  const cb = document.createElement('input');
-  cb.type = 'checkbox';
-  cb.checked = true;
-  cb.title = 'Show/hide preview';
+  const dismissBtn = document.createElement('button');
+  dismissBtn.className = 'fc-dismiss';
+  dismissBtn.title = 'Hide this font (restore from dropdown)';
+  dismissBtn.textContent = '×';
 
   const nameEl = document.createElement('span');
   nameEl.className = 'fc-name';
@@ -452,7 +456,7 @@ FONTS.forEach(fam => {
   sizeWrap.appendChild(sizeDisp);
   ctrl.appendChild(sizeWrap);
 
-  head.appendChild(cb);
+  head.appendChild(dismissBtn);
   head.appendChild(nameEl);
   head.appendChild(ctrl);
 
@@ -470,9 +474,11 @@ FONTS.forEach(fam => {
 
   previewMap[key] = { el: preview, isManual: () => manualEdit };
 
-  // checkbox toggles the preview collapse
-  cb.addEventListener('change', () => {
-    card.classList.toggle('collapsed', !cb.checked);
+  dismissBtn.addEventListener('click', () => {
+    card.classList.add('filtered');
+    const fpCb = document.querySelector('#fp-list input[data-key="' + key + '"]');
+    if (fpCb) fpCb.checked = false;
+    updateVisCount();
   });
 
   card.appendChild(head);
